@@ -32,6 +32,7 @@ import {
 } from "../../services/studentRegistrationService";
 import { useState, useEffect, useRef } from "react";
 import * as signalR from "@microsoft/signalr";
+import { App } from "@capacitor/app";
     import { toast } from 'sonner';
     import {
       Card,
@@ -1001,12 +1002,10 @@ profilePhoto:
     }
 
   } catch (error) {
-    console.error(
+       console.error(
       "========== FAILED TO LOAD STUDENTS ==========",
       error
     );
-
-    setHostelStudents([]);
   }
 };
 
@@ -1780,6 +1779,17 @@ connection.on("RoomUpdated", async () => {
 
   });
 
+   connection.onreconnected(() => {
+    refreshRef.current();
+  });
+
+  connection.onclose(() => {
+    // Automatic reconnect gave up (e.g. phone slept overnight): try again
+    setTimeout(() => {
+      connection.start().then(() => refreshRef.current()).catch(console.error);
+    }, 5000);
+  });
+
   connection
     .start()
     .catch(console.error);
@@ -1880,6 +1890,55 @@ setVacatingHistory(vacData);
   }
 };
 
+const refreshAllHostelData = () => {
+  void loadRooms();
+  void loadHostelStudents();
+  void loadApplications();
+  void loadVacatingRequests();
+  void loadOutpasses();
+  void loadOutpassHistory();
+  void loadLeaveRequests();
+  void loadLeaveHistory();
+  void loadHistory();
+};
+
+const refreshRef = useRef(refreshAllHostelData);
+refreshRef.current = refreshAllHostelData;
+
+useEffect(() => {
+  const refresh = () => refreshRef.current();
+
+  const onVisible = () => {
+    if (document.visibilityState === "visible") refresh();
+  };
+
+  document.addEventListener("visibilitychange", onVisible);
+  window.addEventListener("focus", refresh);
+  window.addEventListener("online", refresh);
+
+  const timer = setInterval(refresh, 60000);
+
+  let appListener: { remove: () => Promise<void> } | undefined;
+  let alive = true;
+
+  App.addListener("appStateChange", ({ isActive }) => {
+    if (isActive) refresh();
+  })
+    .then((h) => {
+      if (alive) appListener = h;
+      else void h.remove();
+    })
+    .catch(() => {});
+
+  return () => {
+    alive = false;
+    document.removeEventListener("visibilitychange", onVisible);
+    window.removeEventListener("focus", refresh);
+    window.removeEventListener("online", refresh);
+    clearInterval(timer);
+    if (appListener) void appListener.remove();
+  };
+}, []);
 const filteredVacatingRequests =
   vacatingRequests.filter(req => {
 

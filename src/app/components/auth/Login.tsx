@@ -499,11 +499,10 @@ className="w-full bg-white rounded-3xl border border-blue-100 shadow-lg hover:sh
                 value={credentials.id}
                 onChange={(e) => setCredentials({ ...credentials, id: e.target.value })}
                 className="w-full py-2 bg-transparent border-0 focus:outline-none text-gray-800 text-base placeholder-gray-300"
-                placeholder="e.g. 211122210"
+                placeholder="e.g. 21112221075"
                 required
               />
             </div>
-
             {/* Password */}
             <div className="bg-white rounded-2xl px-4 py-3 shadow-sm border border-gray-100">
               <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Password</label>

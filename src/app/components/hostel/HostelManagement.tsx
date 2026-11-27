@@ -4488,28 +4488,34 @@ isManagement && expiredWithoutExit && (
         .map((item: any) => (
           <div
             key={item.id}
-            className={`bg-white border rounded-2xl p-4 shadow-sm ${
-              item.status === "Approved"
-                ? "border-green-200"
-                : "border-red-200"
-            }`}
+        
+className={`bg-white border rounded-2xl p-4 shadow-sm ${
+  isApprovedApplication(item)
+    ? "border-green-300"
+    : "border-red-300"
+}`}
+
           >
             <div className="flex items-start justify-between mb-3">
               <div className="flex items-center gap-3">
                 <div
-                  className={`p-2.5 rounded-xl ${
-                    item.status === "Approved"
-                      ? "bg-green-100"
-                      : "bg-red-100"
-                  }`}
+             
+className={`p-2.5 rounded-xl ${
+  isApprovedApplication(item)
+    ? "bg-green-100"
+    : "bg-red-100"
+}`}
+
                 >
                   <UserCircle
                     size={20}
-                    className={
-                      item.status === "Approved"
-                        ? "text-green-600"
-                        : "text-red-600"
-                    }
+                   
+className={
+  isApprovedApplication(item)
+    ? "text-green-600"
+    : "text-red-600"
+}
+
                   />
                 </div>
 
@@ -4527,11 +4533,13 @@ isManagement && expiredWithoutExit && (
               </div>
 
               <span
-                className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                  item.status === "Approved"
-                    ? "bg-green-100 text-green-700"
-                    : "bg-red-100 text-red-700"
-                }`}
+          
+className={`px-3 py-1 rounded-full text-xs font-semibold ${
+  isApprovedApplication(item)
+    ? "bg-green-100 text-green-700"
+    : "bg-red-100 text-red-700"
+}`}
+
               >
                 {
 isApprovedApplication(item)
@@ -4668,9 +4676,11 @@ isApprovedApplication(item)
                     : "bg-red-100 text-red-700"
                 }`}
               >
-                {item.status === "Approved"
-                  ? "✅ Approved"
-                  : "❌ Rejected"}
+           
+{isApprovedApplication(item)
+  ? "✅ Approved"
+  : "❌ Rejected"}
+
               </span>
             </div>
 

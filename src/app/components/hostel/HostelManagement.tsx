@@ -471,6 +471,36 @@ const [historyLoading, setHistoryLoading] = useState(false);
 const [searchQuery, setSearchQuery] = useState('');
 const [outpassSearch, setOutpassSearch] = useState('');
 const [leaveSearch, setLeaveSearch] = useState('');
+
+const matchesStudentRequestSearch = (
+  request: any,
+  query: string
+) => {
+  const search = query.trim().toLowerCase();
+
+  if (!search) return true;
+
+  const searchableText = [
+    request.studentName,
+    request.StudentName,
+    request.studentId,
+    request.StudentId,
+    request.registerNumber,
+    request.RegisterNumber,
+    request.phone,
+    request.Phone,
+    request.department,
+    request.Department,
+    request.roomNumber,
+    request.RoomNumber,
+  ]
+    .filter(value => value !== null && value !== undefined)
+    .map(value => String(value).toLowerCase())
+    .join(" ");
+
+  return searchableText.includes(search);
+};
+
 const canApproveStage = (
   approvalStage?: string | null,
   status?: string | null
@@ -1609,91 +1639,47 @@ const loadVacatingHistory = async () => {
   };
       const [applications, setApplications] = useState([]);
       
-  const pendingOutpasses = outpasses.filter(o => {
-  const gender = o.gender?.toLowerCase();
+
+const pendingOutpasses = outpasses.filter(o => {
+  const gender = String(o.gender ?? "").toLowerCase();
 
   const matchesGender =
     outpassGender === "boys"
-      ? gender === "male"
-      : gender === "female";
+      ? gender === "male" || gender === "boys"
+      : gender === "female" || gender === "girls";
 
-  const search = outpassSearch.trim().toLowerCase();
+  const matchesStatus =
+    String(o.status ?? "").toLowerCase() === "pending";
 
-  const matchesSearch =
-    !search ||
-    String(
-      o.studentName ??
-      o.StudentName ??
-      ""
-    ).toLowerCase().includes(search) ||
-
-    String(
-      o.studentId ??
-      o.StudentId ??
-      ""
-    ).toLowerCase().includes(search) ||
-
-    String(
-      o.registerNumber ??
-      o.RegisterNumber ??
-      ""
-    ).toLowerCase().includes(search) ||
-
-    String(
-      o.phone ??
-      o.Phone ??
-      ""
-    ).toLowerCase().includes(search);
-
-  return (
-    matchesGender &&
-    o.status?.toLowerCase() === "pending" &&
-    matchesSearch
+  const matchesSearch = matchesStudentRequestSearch(
+    o,
+    outpassSearch
   );
+
+  return matchesGender && matchesStatus && matchesSearch;
 });
+
+
 
 const pendingLeaves = leaveRequests.filter(o => {
-  const gender = o.gender?.toLowerCase();
+  const gender = String(o.gender ?? "").toLowerCase();
 
   const matchesGender =
     outpassGender === "boys"
-      ? gender === "male"
-      : gender === "female";
+      ? gender === "male" || gender === "boys"
+      : gender === "female" || gender === "girls";
 
-  const search = leaveSearch.trim().toLowerCase();
+  const matchesStatus =
+    String(o.status ?? "").toLowerCase() === "pending";
 
-  const matchesSearch =
-    !search ||
-    String(
-      o.studentName ??
-      o.StudentName ??
-      ""
-    ).toLowerCase().includes(search) ||
-
-    String(
-      o.studentId ??
-      o.StudentId ??
-      ""
-    ).toLowerCase().includes(search) ||
-
-    String(
-      o.registerNumber ??
-      o.RegisterNumber ??
-      ""
-    ).toLowerCase().includes(search) ||
-
-    String(
-      o.phone ??
-      o.Phone ??
-      ""
-    ).toLowerCase().includes(search);
-
-  return (
-    matchesGender &&
-    o.status?.toLowerCase() === "pending" &&
-    matchesSearch
+  const matchesSearch = matchesStudentRequestSearch(
+    o,
+    leaveSearch
   );
+
+  return matchesGender && matchesStatus && matchesSearch;
 });
+
  useEffect(() => {
 
   // Dashboard data
@@ -3542,22 +3528,14 @@ String(req.approvalStage ?? "None").trim() === "FirstApproved"
                         </button>
                       ))}
                     </div>
-                  {leaveRequests.filter(o =>
-  (outpassGender === "boys"
-    ? o.gender?.toLowerCase() === "male"
-    : o.gender?.toLowerCase() === "female") &&
-  o.status?.toLowerCase() === "pending"
-).length === 0 && (
+              
+{pendingLeaves.length === 0 && (
+
                       <div className="text-center py-10"><Calendar size={36} className="text-gray-200 mx-auto mb-2" /><p className="text-gray-400 text-sm">No leave requests</p></div>
                     )}
-                   {leaveRequests
-  .filter(o =>
-    (outpassGender === "boys"
-      ? o.gender?.toLowerCase() === "male"
-      : o.gender?.toLowerCase() === "female") &&
-    o.status?.toLowerCase() === "pending"
-  )
-  .map(req => (
+
+{pendingLeaves.map(req => (
+
                       <div key={req.id} className="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
                         <div className="flex items-start justify-between mb-3">
                           <div className="flex items-center space-x-3">

@@ -1991,6 +1991,19 @@ const filteredVacatingRequests =
   "Madha College of Physiotherapy"
 ];
 
+const isApprovedApplication = (item: any) => {
+  const status = String(item.status ?? "")
+    .trim()
+    .toLowerCase();
+
+  return (
+    item.isApproved === true ||
+    status === "active" ||
+    status === "approved" ||
+    status === "vacated"
+  );
+};
+
 const getHistoryDate = (item: any) => {
 
   // OUTPASS
@@ -4520,9 +4533,11 @@ isManagement && expiredWithoutExit && (
                     : "bg-red-100 text-red-700"
                 }`}
               >
-                {item.status === "Approved"
-                  ? "✅ Approved"
-                  : "❌ Rejected"}
+                {
+isApprovedApplication(item)
+  ? "✅ Approved"
+  : "❌ Rejected"
+}
               </span>
             </div>
 

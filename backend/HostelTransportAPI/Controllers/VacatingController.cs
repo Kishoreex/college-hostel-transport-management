@@ -346,7 +346,10 @@ public async Task<IActionResult> GetStudentRequest(
         .FirstOrDefaultAsync();
 
     return Ok(request);
-}[HttpGet("history")]
+}
+
+
+[HttpGet("history")]
 public async Task<IActionResult> GetHistory()
 {
     var allowedCollege = await GetAllowedCollegeAsync();

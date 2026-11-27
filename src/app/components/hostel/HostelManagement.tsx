@@ -4551,20 +4551,40 @@ isManagement && expiredWithoutExit && (
   )}
   {historyType === "vacating" && (
     <>
- {vacatingHistory
-  .filter((item: any) => {
 
-    if (
-      !matchesHistoryFilters(item)
-    ) {
+{vacatingHistory.length === 0 && !historyLoading && !historyError && (
+  <div className="rounded-xl bg-gray-50 border border-gray-200 p-5 text-center">
+    <p className="font-semibold text-gray-700">
+      No Vacating History Found
+    </p>
+
+    <p className="mt-2 text-sm text-gray-500">
+      No approved or rejected vacating requests
+      were returned from the server.
+    </p>
+  </div>
+)}
+
+{vacatingHistory
+  .filter((item: any) => {
+    if (!matchesHistoryFilters(item)) {
       return false;
     }
 
-    return historyGender === "boys"
-      ? item.gender?.toLowerCase() === "male"
-      : item.gender?.toLowerCase() === "female";
+    // Management can view both boys and girls.
+    if (isManagement) {
+      return true;
+    }
 
+    const gender = String(item.gender ?? "")
+      .trim()
+      .toLowerCase();
+
+    return historyGender === "boys"
+      ? gender === "male" || gender === "boys"
+      : gender === "female" || gender === "girls";
   })
+
         .map((item: any) => (
           <div
             key={item.id}

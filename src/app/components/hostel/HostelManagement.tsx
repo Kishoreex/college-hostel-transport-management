@@ -464,6 +464,10 @@ const [historyFromDate, setHistoryFromDate] =
 
 const [historyToDate, setHistoryToDate] =
   useState("");
+
+const [historyError, setHistoryError] = useState("");
+const [historyLoading, setHistoryLoading] = useState(false);
+
 const [searchQuery, setSearchQuery] = useState('');
 const [outpassSearch, setOutpassSearch] = useState('');
 const [leaveSearch, setLeaveSearch] = useState('');
@@ -1854,6 +1858,10 @@ const loadApplications = async () => {
   }
 };
  const loadHistory = async () => {
+
+setHistoryLoading(true);
+setHistoryError("");
+
   try {
     const collegeParam =
       isManagement
@@ -1876,18 +1884,39 @@ const loadApplications = async () => {
       { headers: authHeader }
     );
 
+if (!appResponse.ok || !vacResponse.ok) {
+  throw new Error(
+    `History API returned ${appResponse.status} (applications) and ${vacResponse.status} (vacating)`
+  );
+}
+
    const appData =
   await appResponse.json();
 
-const vacData =
-  await vacResponse.json();
+
+const vacData = await vacResponse.json();
+
+if (!Array.isArray(appData) || !Array.isArray(vacData)) {
+  throw new Error("History API returned an invalid response");
+}
 
 setApplicationHistory(appData);
 setVacatingHistory(vacData);
 
-  } catch (error) {
-    console.error("FAILED TO LOAD HISTORY:", error);
-  }
+
+
+} catch (error) {
+  console.error("FAILED TO LOAD HISTORY:", error);
+
+  setHistoryError(
+    error instanceof Error
+      ? error.message
+      : "Unable to load history"
+  );
+} finally {
+  setHistoryLoading(false);
+}
+
 };
 
 const refreshAllHostelData = () => {
@@ -3793,6 +3822,30 @@ String(req.approvalStage ?? "None").trim() === "FirstApproved"
                   <h3 className="font-bold text-gray-800">History</h3>
                 </div>
                 <CardContent className="p-4">
+
+{historyError && (
+  <div
+    role="alert"
+    className="mb-3 rounded-xl bg-red-50 border border-red-200 p-3 text-sm text-red-700"
+  >
+    Could not load history: {historyError}
+
+    <button
+      type="button"
+      className="ml-3 font-semibold underline"
+      onClick={() => void loadHistory()}
+    >
+      Retry
+    </button>
+  </div>
+)}
+
+{historyLoading && (
+  <p className="mb-3 text-sm text-gray-500">
+    Loading history...
+  </p>
+)}
+
                   <div className="space-y-3">
                   {/* =========================
     HISTORY FILTERS

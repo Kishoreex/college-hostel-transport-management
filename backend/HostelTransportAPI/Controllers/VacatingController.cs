@@ -371,9 +371,35 @@ public async Task<IActionResult> GetHistory()
             );
         }
 
-        var history = await query
-            .OrderByDescending(x => x.Id)
-            .ToListAsync();
+     
+var history = await query
+    .OrderByDescending(x => x.Id)
+    .Select(x => new
+    {
+        x.Id,
+        x.StudentId,
+        x.StudentName,
+        x.Gender,
+        x.Department,
+        x.Year,
+        x.Batch,
+        x.RoomNumber,
+        x.Phone,
+        x.Reason,
+        x.Status,
+        x.ApprovedDate,
+        x.RejectedDate,
+        x.StudentReadRejected,
+        x.RequestDate,
+
+        CollegeName = _context.StudentRegistrations
+            .Where(s => s.StudentId == x.StudentId)
+            .OrderByDescending(s => s.Id)
+            .Select(s => s.CollegeName)
+            .FirstOrDefault()
+    })
+    .ToListAsync();
+
 
         return Ok(history);
     }

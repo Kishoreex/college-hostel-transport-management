@@ -4571,25 +4571,27 @@ isApprovedApplication(item)
               </div>
             </div>
 
-            <div
-              className={`mt-3 rounded-xl p-3 border ${
-                item.status === "Approved"
-                  ? "bg-green-50 border-green-200"
-                  : "bg-red-50 border-red-200"
-              }`}
-            >
-              <p
-                className={`text-sm font-semibold ${
-                  item.status === "Approved"
-                    ? "text-green-700"
-                    : "text-red-700"
-                }`}
-              >
-                {item.status === "Approved"
-                  ? "Hostel Application Approved"
-                  : "Hostel Application Rejected"}
-              </p>
-            </div>
+       
+<div
+  className={`mt-3 rounded-xl p-3 border ${
+    isApprovedApplication(item)
+      ? "bg-green-50 border-green-200"
+      : "bg-red-50 border-red-200"
+  }`}
+>
+  <p
+    className={`text-sm font-semibold ${
+      isApprovedApplication(item)
+        ? "text-green-700"
+        : "text-red-700"
+    }`}
+  >
+    {isApprovedApplication(item)
+      ? "✅ Hostel Application Approved"
+      : "❌ Hostel Application Rejected"}
+  </p>
+</div>
+
           </div>
         ))}
     </>

@@ -412,7 +412,7 @@ className="w-full bg-white rounded-3xl border border-blue-100 shadow-lg hover:sh
        <div className="text-center pb-8">
 
   <p className="text-xs text-gray-400">
-    Version 1.0.0
+    Version 1.0.2
   </p>
 
   <p className="text-xs text-gray-400 mt-1">

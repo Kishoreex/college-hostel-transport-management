@@ -1,66 +1,46 @@
-import { Capacitor } from '@capacitor/core';
+
+import { Capacitor } from "@capacitor/core";
 import {
   AppUpdate,
   AppUpdateAvailability,
-} from '@capawesome/capacitor-app-update';
+} from "@capawesome/capacitor-app-update";
 
-const LAST_CHECK_KEY = 'app_update_last_check_date';
+let updateCheckRunning = false;
 
-function getTodayKey(): string {
-  return new Date().toLocaleDateString('en-CA');
-}
-
-export async function checkForAppUpdate(): Promise<boolean> {
-  // Only perform Play Store update checks on Android.
-  if (Capacitor.getPlatform() !== 'android') {
-    return false;
+export async function checkForPlayStoreUpdate() {
+  if (Capacitor.getPlatform() !== "android") {
+    return;
   }
 
-  const today = getTodayKey();
+  if (updateCheckRunning) return;
 
-  // Check once per day if no update was previously found.
-  if (localStorage.getItem(LAST_CHECK_KEY) === today) {
-    return false;
-  }
+  updateCheckRunning = true;
 
   try {
     const info = await AppUpdate.getAppUpdateInfo();
 
-    if (
+    const updateAvailable =
       info.updateAvailability ===
         AppUpdateAvailability.UPDATE_AVAILABLE ||
       info.updateAvailability ===
+        AppUpdateAvailability.UPDATE_IN_PROGRESS;
+
+    if (!updateAvailable) return;
+
+    if (
+      info.immediateUpdateAllowed ||
+      info.updateAvailability ===
         AppUpdateAvailability.UPDATE_IN_PROGRESS
     ) {
-      // Do not mark the day as checked when an update is pending.
-      if (info.immediateUpdateAllowed) {
-        await AppUpdate.performImmediateUpdate();
-      } else {
-        // Fallback if Google Play does not allow immediate update.
-        await AppUpdate.openAppStore();
-      }
-
-      // Keep the application blocked until the new version is installed.
-      return true;
+      await AppUpdate.performImmediateUpdate();
+    } else {
+      // Fallback when Google Play does not permit
+      // an immediate update on this device.
+      await AppUpdate.openAppStore();
     }
-
-    // No update available: remember today's successful check.
-    if (
-      info.updateAvailability ===
-      AppUpdateAvailability.UPDATE_NOT_AVAILABLE
-    ) {
-      localStorage.setItem(LAST_CHECK_KEY, today);
-    }
-
-    return false;
   } catch (error) {
-    console.error('App update check failed:', error);
-
-    // Network or Play Store error: retry on the next launch.
-    return false;
+    console.error("Google Play update check failed:", error);
+  } finally {
+    updateCheckRunning = false;
   }
-}
-
-export async function retryAppUpdate(): Promise<void> {
-  await AppUpdate.openAppStore();
 }

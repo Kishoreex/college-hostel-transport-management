@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router';
 import { useEffect, useState } from 'react';
 import { Toaster } from 'sonner';
+import AppUpdateGate from "../app/components/AppUpdateGate";
 import Login from './components/auth/Login';
 import StudentDashboard from './components/dashboards/StudentDashboard';
 import AdminDashboard from './components/dashboards/AdminDashboard';
@@ -162,6 +163,7 @@ sessionStorage.clear();
       />
 
       <BrowserRouter>
+         <AppUpdateGate />
         <Routes>
 
           {/* ============================= */}
